@@ -71,11 +71,11 @@ MUTATION_TIMEOUT_COEFFICIENT=20 \
 
 当前基线：
 
-- 可运行变异体：37（排序实现合并为共享帮助函数后，由 47 减少）
-- 被测试杀死：33
+- 可运行变异体：42（新增 `TakeWhile`、`DropWhile`、`Chunk`、`Concat` 后，由 37 增加）
+- 被测试杀死：38
 - 等价变异体：4
 - 未覆盖、超时、不可运行：0
-- Gremlins 原始 efficacy：89.19%
+- Gremlins 原始 efficacy：90.48%
 - 排除已审核等价变异后的有效杀伤率：100%
 
 ## CRAP
@@ -97,4 +97,5 @@ CRAP = CC² × (1 - coverage)³ + CC
 再判断函数是否需要拆分，不能只通过无意义断言提高覆盖率。
 
 当前报告覆盖率为 100%，最高 CRAP 为 5.0；最高复杂度函数是 `RangeWithSteps`、
-`GroupBy`、`GroupPairsBy`、`Seq.Take` 和 `Seq2.Take`。
+`GroupBy`、`GroupPairsBy`、`Seq.Take`、`Seq2.Take`、`Seq.DropWhile`、`Seq2.DropWhile`
+和 `chunkSeq`。

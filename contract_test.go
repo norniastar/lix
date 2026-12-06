@@ -57,6 +57,14 @@ func TestSeqIntermediateOperationsDeferSourceConsumption(t *testing.T) {
 		}},
 		{name: "Take", construct: func(s lix.Seq[int]) func() int { return s.Take(2).Length }},
 		{name: "Drop", construct: func(s lix.Seq[int]) func() int { return s.Drop(1).Length }},
+		{name: "TakeWhile", construct: func(s lix.Seq[int]) func() int {
+			return s.TakeWhile(func(int) bool { return true }).Length
+		}},
+		{name: "DropWhile", construct: func(s lix.Seq[int]) func() int {
+			return s.DropWhile(func(int) bool { return false }).Length
+		}},
+		{name: "Concat", construct: func(s lix.Seq[int]) func() int { return s.Concat(s).Length }},
+		{name: "Chunk", construct: func(s lix.Seq[int]) func() int { return lix.Chunk(s, 2).Length }},
 		{name: "Enumerate", construct: func(s lix.Seq[int]) func() int { return s.Enumerate().Length }},
 		{name: "KeyBy", construct: func(s lix.Seq[int]) func() int { return s.KeyBy(identity).Length }},
 		{name: "Associate", construct: func(s lix.Seq[int]) func() int {
@@ -107,6 +115,13 @@ func TestSeq2IntermediateOperationsDeferSourceConsumption(t *testing.T) {
 		}},
 		{name: "Take", construct: func(s lix.Seq2[string, int]) func() int { return s.Take(2).Length }},
 		{name: "Drop", construct: func(s lix.Seq2[string, int]) func() int { return s.Drop(1).Length }},
+		{name: "TakeWhile", construct: func(s lix.Seq2[string, int]) func() int {
+			return s.TakeWhile(func(string, int) bool { return true }).Length
+		}},
+		{name: "DropWhile", construct: func(s lix.Seq2[string, int]) func() int {
+			return s.DropWhile(func(string, int) bool { return false }).Length
+		}},
+		{name: "Concat", construct: func(s lix.Seq2[string, int]) func() int { return s.Concat(s).Length }},
 		{name: "UniqBy", construct: func(s lix.Seq2[string, int]) func() int { return s.UniqBy(byValue).Length }},
 		{name: "SortBy", construct: func(s lix.Seq2[string, int]) func() int { return s.SortBy(byValue).Length }},
 		{name: "SortByDescending", construct: func(s lix.Seq2[string, int]) func() int {
@@ -162,6 +177,8 @@ func TestStatefulOperationsAreReplayable(t *testing.T) {
 	}{
 		{name: "Seq/Take", traverse: replaySeq(values.Take(2))},
 		{name: "Seq/Drop", traverse: replaySeq(values.Drop(2))},
+		{name: "Seq/DropWhile", traverse: replaySeq(values.DropWhile(func(value int) bool { return value > 1 }))},
+		{name: "Seq/Chunk", traverse: replaySeq(lix.Chunk(values, 2))},
 		{name: "Seq/Enumerate", traverse: replaySeq2(values.Enumerate())},
 		{name: "Seq/UniqBy", traverse: replaySeq(values.UniqBy(identity))},
 		{name: "Seq/SortBy", traverse: replaySeq(values.SortBy(identity))},
@@ -170,6 +187,7 @@ func TestStatefulOperationsAreReplayable(t *testing.T) {
 		{name: "Seq/GroupBy", traverse: replaySeq2(lix.GroupBy(values, identity))},
 		{name: "Seq2/Take", traverse: replaySeq2(pairs.Take(2))},
 		{name: "Seq2/Drop", traverse: replaySeq2(pairs.Drop(2))},
+		{name: "Seq2/DropWhile", traverse: replaySeq2(pairs.DropWhile(func(_ string, value int) bool { return value > 1 }))},
 		{name: "Seq2/UniqBy", traverse: replaySeq2(pairs.UniqBy(byValue))},
 		{name: "Seq2/SortBy", traverse: replaySeq2(pairs.SortBy(byValue))},
 		{name: "Seq2/SortByDescending", traverse: replaySeq2(pairs.SortByDescending(byValue))},
@@ -209,6 +227,13 @@ func TestSeqStreamingOperationsPropagateStop(t *testing.T) {
 		}, wantProduced: 1},
 		{name: "Take", run: func(s lix.Seq[int]) int { return s.Take(4).Take(1).Length() }, wantProduced: 1},
 		{name: "Drop", run: func(s lix.Seq[int]) int { return s.Drop(1).Take(1).Length() }, wantProduced: 2},
+		{name: "TakeWhile", run: func(s lix.Seq[int]) int {
+			return s.TakeWhile(func(int) bool { return true }).Take(1).Length()
+		}, wantProduced: 1},
+		{name: "DropWhile", run: func(s lix.Seq[int]) int {
+			return s.DropWhile(func(value int) bool { return value < 2 }).Take(1).Length()
+		}, wantProduced: 2},
+		{name: "Concat", run: func(s lix.Seq[int]) int { return s.Concat(lix.Of(9)).Take(1).Length() }, wantProduced: 1},
 		{name: "Enumerate", run: func(s lix.Seq[int]) int { return s.Enumerate().Take(1).Length() }, wantProduced: 1},
 		{name: "KeyBy", run: func(s lix.Seq[int]) int { return s.KeyBy(func(value int) int { return value }).Take(1).Length() }, wantProduced: 1},
 		{name: "Associate", run: func(s lix.Seq[int]) int {
@@ -258,6 +283,15 @@ func TestSeq2StreamingOperationsPropagateStop(t *testing.T) {
 		}, wantProduced: 1},
 		{name: "Take", run: func(s lix.Seq2[string, int]) int { return s.Take(4).Take(1).Length() }, wantProduced: 1},
 		{name: "Drop", run: func(s lix.Seq2[string, int]) int { return s.Drop(1).Take(1).Length() }, wantProduced: 2},
+		{name: "TakeWhile", run: func(s lix.Seq2[string, int]) int {
+			return s.TakeWhile(func(string, int) bool { return true }).Take(1).Length()
+		}, wantProduced: 1},
+		{name: "DropWhile", run: func(s lix.Seq2[string, int]) int {
+			return s.DropWhile(func(_ string, value int) bool { return value < 2 }).Take(1).Length()
+		}, wantProduced: 2},
+		{name: "Concat", run: func(s lix.Seq2[string, int]) int {
+			return s.Concat(lix.FromPairs([]lix.Pair[string, int]{{Key: "nine", Value: 9}})).Take(1).Length()
+		}, wantProduced: 1},
 		{name: "UniqBy", run: func(s lix.Seq2[string, int]) int {
 			return s.UniqBy(func(_ string, value int) int { return value }).Take(1).Length()
 		}, wantProduced: 1},

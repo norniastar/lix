@@ -228,3 +228,120 @@ func (s Seq2[K, V]) Drop(count int) Seq2[K, V] {
 		}
 	}
 }
+
+// TakeWhile 惰性返回 predicate 首次拒绝之前的值。
+// predicate 拒绝某个值后立即停止上游迭代。
+func (s Seq[V]) TakeWhile(predicate func(V) bool) Seq[V] {
+	return func(yield func(V) bool) {
+		for value := range s {
+			if !predicate(value) || !yield(value) {
+				return
+			}
+		}
+	}
+}
+
+// DropWhile 惰性跳过 predicate 首次拒绝之前的值，并返回其后的全部值。
+// predicate 拒绝某个值后不再被调用。
+func (s Seq[V]) DropWhile(predicate func(V) bool) Seq[V] {
+	return func(yield func(V) bool) {
+		dropping := true
+		for value := range s {
+			if dropping && predicate(value) {
+				continue
+			}
+			dropping = false
+			if !yield(value) {
+				return
+			}
+		}
+	}
+}
+
+// Concat 惰性地依次产出 s 和 others 中的值。
+// 构造时复制 others，调用方之后修改传入的切片不影响结果。
+func (s Seq[V]) Concat(others ...Seq[V]) Seq[V] {
+	seqs := append([]Seq[V]{s}, others...)
+	return func(yield func(V) bool) {
+		for _, seq := range seqs {
+			for value := range seq {
+				if !yield(value) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// TakeWhile 惰性返回 predicate 首次拒绝之前的键值对。
+// predicate 拒绝某个键值对后立即停止上游迭代。
+func (s Seq2[K, V]) TakeWhile(predicate func(K, V) bool) Seq2[K, V] {
+	return func(yield func(K, V) bool) {
+		for key, value := range s {
+			if !predicate(key, value) || !yield(key, value) {
+				return
+			}
+		}
+	}
+}
+
+// DropWhile 惰性跳过 predicate 首次拒绝之前的键值对，并返回其后的全部键值对。
+// predicate 拒绝某个键值对后不再被调用。
+func (s Seq2[K, V]) DropWhile(predicate func(K, V) bool) Seq2[K, V] {
+	return func(yield func(K, V) bool) {
+		dropping := true
+		for key, value := range s {
+			if dropping && predicate(key, value) {
+				continue
+			}
+			dropping = false
+			if !yield(key, value) {
+				return
+			}
+		}
+	}
+}
+
+// Concat 惰性地依次产出 s 和 others 中的键值对。
+// 构造时复制 others，调用方之后修改传入的切片不影响结果。
+func (s Seq2[K, V]) Concat(others ...Seq2[K, V]) Seq2[K, V] {
+	seqs := append([]Seq2[K, V]{s}, others...)
+	return func(yield func(K, V) bool) {
+		for _, seq := range seqs {
+			for key, value := range seq {
+				if !yield(key, value) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// Chunk 惰性地将 s 中的值按每组 size 个切分，最后一组可能不足 size 个。
+// 每组都是新分配的切片，调用方可以保留或修改。
+// size 小于 1 时在构造时 panic，与 slices.Chunk 一致。
+// 返回 Seq[[]V] 的方法会导致方法集无限实例化，因此使用顶层函数。
+func Chunk[V any](s Seq[V], size int) Seq[[]V] {
+	if size < 1 {
+		panic("lix: Chunk size cannot be less than 1")
+	}
+	return chunkSeq(s, size)
+}
+
+func chunkSeq[V any](s Seq[V], size int) Seq[[]V] {
+	return func(yield func([]V) bool) {
+		var chunk []V
+		for value := range s {
+			chunk = append(chunk, value)
+			if len(chunk) == size {
+				if !yield(chunk) {
+					return
+				}
+				chunk = nil
+			}
+		}
+		if len(chunk) > 0 {
+			yield(chunk)
+		}
+	}
+}
