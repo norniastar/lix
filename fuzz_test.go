@@ -283,3 +283,66 @@ func FuzzSortVariantsAreStable(f *testing.F) {
 		checkStableOrder(t, "Seq2.SortByDescending", toItems(source.SortByDescending(pairKey)), len(items), true)
 	})
 }
+
+func FuzzWhileOperationsMatchSliceModel(f *testing.F) {
+	f.Add([]byte{1, 2, 3, 4}, uint8(3))
+	f.Add([]byte{}, uint8(0))
+	f.Add([]byte{9, 1, 2}, uint8(5))
+
+	f.Fuzz(func(t *testing.T, data []byte, limit uint8) {
+		if len(data) > 64 {
+			data = data[:64]
+		}
+		below := func(value byte) bool { return value < limit }
+
+		split := 0
+		for split < len(data) && below(data[split]) {
+			split++
+		}
+
+		taken := lix.FromSlice(data).TakeWhile(below).Collect()
+		if !slices.Equal(taken, data[:split]) {
+			t.Fatalf("TakeWhile(< %d) = %v, want %v", limit, taken, data[:split])
+		}
+		dropped := lix.FromSlice(data).DropWhile(below).Collect()
+		if !slices.Equal(dropped, data[split:]) {
+			t.Fatalf("DropWhile(< %d) = %v, want %v", limit, dropped, data[split:])
+		}
+	})
+}
+
+func FuzzChunkMatchesSlicesChunk(f *testing.F) {
+	f.Add([]byte{1, 2, 3, 4, 5}, uint8(2))
+	f.Add([]byte{}, uint8(1))
+
+	f.Fuzz(func(t *testing.T, data []byte, rawSize uint8) {
+		if len(data) > 128 {
+			data = data[:128]
+		}
+		size := int(rawSize%16) + 1
+
+		want := slices.Collect(slices.Chunk(data, size))
+		result := lix.Chunk(lix.FromSlice(data), size).Collect()
+		if !slices.EqualFunc(result, want, slices.Equal) {
+			t.Fatalf("Chunk(%v, %d) = %v, want %v", data, size, result, want)
+		}
+	})
+}
+
+func FuzzConcatMatchesAppend(f *testing.F) {
+	f.Add([]byte{1, 2, 3, 4}, uint8(2))
+	f.Add([]byte{}, uint8(0))
+
+	f.Fuzz(func(t *testing.T, data []byte, rawSplit uint8) {
+		if len(data) > 64 {
+			data = data[:64]
+		}
+		split := min(int(rawSplit), len(data))
+		left, right := data[:split], data[split:]
+
+		result := lix.FromSlice(left).Concat(lix.FromSlice(right)).Collect()
+		if !slices.Equal(result, data) {
+			t.Fatalf("Concat(%v, %v) = %v, want %v", left, right, result, data)
+		}
+	})
+}

@@ -88,3 +88,28 @@ func ExampleSeq_Associate() {
 	fmt.Println(result[2], result[6])
 	// Output: go gopher
 }
+
+func ExampleSeq_TakeWhile() {
+	result := lix.Of(1, 2, 3, 1).TakeWhile(func(value int) bool {
+		return value < 3
+	}).Collect()
+
+	fmt.Println(result)
+	// Output: [1 2]
+}
+
+func ExampleSeq_DropWhile() {
+	result := lix.Of(1, 2, 3, 1).DropWhile(func(value int) bool {
+		return value < 3
+	}).Collect()
+
+	fmt.Println(result)
+	// Output: [3 1]
+}
+
+func ExampleSeq_Concat() {
+	result := lix.Of(1, 2).Concat(lix.Of(3), lix.Of(4, 5)).Collect()
+
+	fmt.Println(result)
+	// Output: [1 2 3 4 5]
+}

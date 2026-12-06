@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+### 新增
+
+- `Seq.TakeWhile`、`Seq2.TakeWhile`：惰性返回 predicate 首次拒绝之前的元素，拒绝后立即停止上游迭代。
+- `Seq.DropWhile`、`Seq2.DropWhile`：惰性跳过 predicate 首次拒绝之前的元素；拒绝后不再调用 predicate。
+- `Chunk`：惰性地将 `Seq` 按固定大小切分为新分配的切片；`size` 小于 1 时在构造时 panic，
+  与 `slices.Chunk` 一致。返回 `Seq[[]V]` 的方法会导致方法集无限实例化，因此使用顶层函数。
+- `Seq.Concat`、`Seq2.Concat`：惰性地依次连接多个序列。
+
+### 变更
+
+- **最低 Go 版本提升至 1.27.4**（原为 1.27.0）。
+
+### 测试
+
+- 新增上述操作的惰性、停止传播、可重复遍历契约测试，以及与切片模型、`slices.Chunk` 对照的 Fuzz。
+
 ## [1.0.1] - 2026-10-24
 
 ### 撤回
@@ -53,6 +71,7 @@
 - `RangeWithSteps`、窗口、反转、去重、Pair 往返、稳定排序和分组性质的 Fuzz 测试。
 - 固定版本的本地变异测试与 CRAP 报告脚本。
 
-[Unreleased]: https://github.com/norniastar/lix/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/norniastar/lix/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/norniastar/lix/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/norniastar/lix/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/norniastar/lix/releases/tag/v1.0.0

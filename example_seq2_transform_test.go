@@ -115,3 +115,43 @@ func ExampleSeq2_Drop() {
 	fmt.Println(result)
 	// Output: [{three 3}]
 }
+
+func ExampleSeq2_TakeWhile() {
+	result := lix.Pairs(
+		lix.FromPairs([]lix.Pair[string, int]{
+			{Key: "one", Value: 1},
+			{Key: "three", Value: 3},
+			{Key: "two", Value: 2},
+		}).TakeWhile(func(_ string, value int) bool {
+			return value < 3
+		}),
+	).Collect()
+
+	fmt.Println(result)
+	// Output: [{one 1}]
+}
+
+func ExampleSeq2_DropWhile() {
+	result := lix.Pairs(
+		lix.FromPairs([]lix.Pair[string, int]{
+			{Key: "one", Value: 1},
+			{Key: "three", Value: 3},
+			{Key: "two", Value: 2},
+		}).DropWhile(func(_ string, value int) bool {
+			return value < 3
+		}),
+	).Collect()
+
+	fmt.Println(result)
+	// Output: [{three 3} {two 2}]
+}
+
+func ExampleSeq2_Concat() {
+	result := lix.Pairs(
+		lix.FromPairs([]lix.Pair[string, int]{{Key: "one", Value: 1}}).
+			Concat(lix.FromPairs([]lix.Pair[string, int]{{Key: "two", Value: 2}})),
+	).Collect()
+
+	fmt.Println(result)
+	// Output: [{one 1} {two 2}]
+}

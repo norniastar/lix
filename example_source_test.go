@@ -98,3 +98,10 @@ func ExamplePairs() {
 	fmt.Println(result)
 	// Output: [{one 1} {two 2}]
 }
+
+func ExampleChunk() {
+	result := lix.Chunk(lix.Of(1, 2, 3, 4, 5), 2).Collect()
+
+	fmt.Println(result)
+	// Output: [[1 2] [3 4] [5]]
+}
