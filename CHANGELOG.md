@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
 ### 新增
 
 - `Seq.TakeWhile`、`Seq2.TakeWhile`：惰性返回 predicate 首次拒绝之前的元素，拒绝后立即停止上游迭代。
@@ -69,6 +71,7 @@
 - `RangeWithSteps`、窗口、反转、去重、Pair 往返、稳定排序和分组性质的 Fuzz 测试。
 - 固定版本的本地变异测试与 CRAP 报告脚本。
 
-[Unreleased]: https://github.com/norniastar/lix/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/norniastar/lix/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/norniastar/lix/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/norniastar/lix/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/norniastar/lix/releases/tag/v1.0.0
